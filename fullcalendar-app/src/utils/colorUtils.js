@@ -1,6 +1,19 @@
 // colorUtils.js
 
 /**
+ * Left-pads a string with zeros.
+ *   via https://stackoverflow.com/a/35970186/2566038
+ *
+ * @param str The string to pad.
+ * @param len The length to pad to, 2 by default.
+ * @returns {string} The padded string.
+ */
+function padZero(str, len = 2) {
+  const zeros = new Array(len).join('0');
+  return (zeros + str).slice(-len);
+}
+
+/**
  * Get the inverse of a color and optionally convert it to black or white.
  *   via https://stackoverflow.com/a/35970186/2566038
  *

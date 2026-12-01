@@ -1,8 +1,8 @@
 # Main library.
 y_pef_schedule-app:
-  version: 1.4
+  version: 1.5
   js:
-    fullcalendar-app/dist/fullcalendar-app.umd.min.js: { minified: true }
+    fullcalendar-app/dist/fullcalendar-app.umd.min.js: { minified: true, preprocess: false }
   css:
     theme:
       assets/css/custom-calendar-styles.css: { minified: false }
