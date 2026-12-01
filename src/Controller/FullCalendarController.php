@@ -80,9 +80,9 @@ class FullCalendarController extends ControllerBase {
    * @param \Drupal\Core\Database\Connection $database
    *   The database service.
    * @param \Drupal\Core\Config\ConfigFactoryInterface $config_factory
-   *   The configuration factory.
+   * *   The configuration factory.
    * @param \Drupal\y_pef_schedule\Service\RepeatScheduleManager $schedule_manager
-   *   The schedule manager.
+   * *   The configuration factory.
    */
   public function __construct(
     EntityTypeManagerInterface $entity_type_manager,
