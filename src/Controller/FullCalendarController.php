@@ -354,7 +354,8 @@ class FullCalendarController extends ControllerBase {
    *   truncated to 'YYYY-MM-DDTHH:MM:SS'.
    */
   protected function convertDate(string $date): string {
-    $date_obj = new DrupalDateTime($date, \Drupal::configFactory()->get('system.date')->get('timezone')['default']);
+    $timezone = $this->configFactory->get('system.date')->get('timezone')['default'];
+    $date_obj = new DrupalDateTime($date, $timezone);
     return substr($date_obj->format('c', ['timezone' => 'UTC']), 0, 19);
   }
 
