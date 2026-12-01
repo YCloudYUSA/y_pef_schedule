@@ -2,7 +2,6 @@
 
 namespace Drupal\y_pef_schedule\Controller;
 
-use DateTimeZone;
 use Drupal\Component\Utility\UrlHelper;
 use Drupal\Core\Database\Query\SelectInterface;
 use Drupal\Core\Datetime\DrupalDateTime;
@@ -14,8 +13,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\JsonResponse;
 
 /**
- * Manages scheduling and event data for repeated occurrences in a calendar
- * system.
+ * Manages scheduling and event data for repeated occurrences.
  *
  * This controller extends the `RepeatController` to provide specialized
  * handling of scheduling information, particularly focusing on events that
@@ -76,8 +74,7 @@ class RepeatScheduleController extends RepeatController {
   }
 
   /**
-   * Retrieves event data within a specified date range, filtered by location
-   * and categories.
+   * Retrieves event data within a date range, by location and category.
    *
    * This method constructs a database query to fetch data for repeat events
    * from the 'repeat_event' table. It dynamically joins additional tables,
@@ -105,6 +102,7 @@ class RepeatScheduleController extends RepeatController {
    *
    * @return array
    *   An array of events within the specified date range.
+   *
    * @throws \Exception
    */
   public function getDateRangeData(Request $request, string $location, string $start_date, string $end_date, string $categories): array {
@@ -133,8 +131,7 @@ class RepeatScheduleController extends RepeatController {
   }
 
   /**
-   * Processes the results from a database query to enrich event data with
-   * additional details.
+   * Enriches the event records of a database query with additional details.
    *
    * This method takes a set of event records and augments them with location
    * information, class information, and formatted date/time values. It fetches
@@ -156,7 +153,7 @@ class RepeatScheduleController extends RepeatController {
    *   and formatted dates.
    *
    * @throws \Exception
-   *  Throws an exception if date conversion fails.
+   *   Throws an exception if date conversion fails.
    */
   protected function processResult(array $result, array $week): array {
     $locations_info = $this->getLocationsInfo();
@@ -167,8 +164,8 @@ class RepeatScheduleController extends RepeatController {
     $tz_utc = new \DateTimeZone('UTC');
 
     $class_name = [];
-    foreach ($result as $key => $item) {
-      $item->location_info = $locations_info[$item->location] ?? null;
+    foreach ($result as $item) {
+      $item->location_info = $locations_info[$item->location] ?? NULL;
       $classPath = $classes_info[$item->class]['path'] ?? '';
 
       if ($classPath && !in_array($item->name, $class_name)) {
@@ -178,15 +175,15 @@ class RepeatScheduleController extends RepeatController {
       }
 
       $item->description = strip_tags($item->description ?? '');
-      $item->class_info = $classes_info[$item->class] ?? null;
+      $item->class_info = $classes_info[$item->class] ?? NULL;
 
       $item->color = $item->color ?? $this->scheduleManager->getDefaultColor();
-      // Simplify date conversion by creating a helper method if repeated logic
+      // Simplify date conversion by creating a helper method if repeated logic.
       $item->time_start_calendar_global = $this->convertDate($item->time_start_calendar_global, $tz_utc, $tz_default, 'Y-m-d H:i:s');
       $item->time_end_calendar_global = $this->convertDate($item->time_end_calendar_global, $tz_utc, $tz_default, 'Y-m-d H:i:s');
       $item->time_start = $this->convertDate($item->start, $tz_utc, $tz_default, 'g:iA');
       $item->time_end = $this->convertDate($item->end, $tz_utc, $tz_default, 'g:iA');
-      // Adjust the calculation for end time to correctly reflect the duration
+      // Adjust the calculation for end time to correctly reflect the duration.
       $item->time_start_calendar = $week[$item->weekday] . ' ' . $this->convertDate($item->start, $tz_utc, $tz_default, 'H:i:s');
       $item->time_end_calendar = $week[$item->weekday] . ' ' . $this->convertDate($item->start + $item->duration * 60, $tz_utc, $tz_default, 'H:i:s');
       $item->timezone = date_default_timezone_get();
@@ -311,28 +308,32 @@ class RepeatScheduleController extends RepeatController {
    * @param \Drupal\Core\Database\Query\SelectInterface $query
    *   The select query object to be modified with additional conditions.
    * @param string $start_date
-   *   The start date for the event search, in a string format recognized by DateTime.
+   *   The start date for the event search, in a string format recognized by
+   *   DateTime.
    * @param string $end_date
-   *   The end date for the event search, in a string format recognized by DateTime.
+   *   The end date for the event search, in a string format recognized by
+   *   DateTime.
    * @param string $categories
    *   A comma-separated list of category IDs to include in the search.
    * @param string $location
    *   A semicolon-separated list of location titles to include in the search.
    * @param \Symfony\Component\HttpFoundation\Request $request
-   *   The current request object, potentially containing 'excl' (exclusions) and 'limit' parameters for further refining the query.
+   *   The current request object, potentially containing 'excl' (exclusions)
+   *   and 'limit' parameters for further refining the query.
    *
    * @return void
    */
   protected function addCondition(SelectInterface &$query, string $start_date, string $end_date, string $categories, string $location, Request $request): void {
-    // Define the default and UTC timezones
+    // Define the default and UTC timezones.
     $tz_default = new \DateTimeZone(date_default_timezone_get());
     $tz_utc = new \DateTimeZone('UTC');
 
-    // Convert start and end dates to UTC and compare against event start/end times
+    // Convert start and end dates to UTC and compare against event start/end
+    // times.
     $query->condition('re.start', $this->convertDate($end_date, $tz_default, $tz_utc, 'U'), '<=');
     $query->condition('re.end', $this->convertDate($start_date, $tz_default, $tz_utc, 'U'), '>=');
 
-    // Apply category and location filters if provided
+    // Apply category and location filters if provided.
     if (!empty($categories)) {
       $query->condition('re.category', explode(',', $categories), 'IN');
     }
@@ -340,7 +341,7 @@ class RepeatScheduleController extends RepeatController {
       $query->condition('nd.nid', $location);
     }
 
-    // Handle exclusions and limits from the request
+    // Handle exclusions and limits from the request.
     $exclusions = $request->query->get('excl');
     if (!empty($exclusions)) {
       $query->condition('re.category', explode(';', $exclusions), 'NOT IN');
@@ -355,8 +356,7 @@ class RepeatScheduleController extends RepeatController {
   }
 
   /**
-   * Generates an associative array mapping each day of the week to its date,
-   * starting from a given date.
+   * Generates an associative array mapping each weekday to its date.
    *
    * This method calculates the dates for a complete week starting from the
    * specified start date. It iterates through each day of the week starting
@@ -366,8 +366,8 @@ class RepeatScheduleController extends RepeatController {
    * cycles back to the starting day of the week, ensuring each day of the week
    * is represented exactly once.
    *
-   * The method uses the configured default timezone from Drupal's system settings to accurately
-   * handle the date calculations.
+   * The method uses the configured default timezone from Drupal's system
+   * settings to accurately handle the date calculations.
    *
    * @param string $start
    *   The start date from which the week's dates are to be calculated.
@@ -389,7 +389,7 @@ class RepeatScheduleController extends RepeatController {
     $tz = $this->configFactory->get('system.date')->get('timezone')['default'];
     $date = new DrupalDateTime($start, $tz);
 
-    while (true) {
+    while (TRUE) {
       $day = $date->format('N');
       if (isset($week[$day])) {
         break;
@@ -401,8 +401,7 @@ class RepeatScheduleController extends RepeatController {
   }
 
   /**
-   * Converts a given date from one timezone to another and formats it
-   * according to the specified pattern.
+   * Converts a date from one timezone to another and formats it.
    *
    * This method takes a date input, which can be in ISO format or as a Unix
    * timestamp, and converts it from the original timezone to the target
@@ -414,13 +413,16 @@ class RepeatScheduleController extends RepeatController {
    * timezones for processing.
    *
    * @param int|string $date
-   *   The date to convert, provided either as an ISO 8601 date string or a Unix timestamp.
+   *   The date to convert, provided either as an ISO 8601 date string or a
+   *   Unix timestamp.
    * @param \DateTimeZone $tzFrom
-   *   The timezone from which to convert the date. This is where the date is currently set.
+   *   The timezone from which to convert the date. This is where the date is
+   *   currently set.
    * @param \DateTimeZone $tzTo
    *   The target timezone to which the date will be converted.
    * @param string $format
-   *   The format string to apply to the date after conversion, according to PHP's date() function syntax.
+   *   The format string to apply to the date after conversion, according to
+   *   PHP's date() function syntax.
    *
    * @return string
    *   The converted date formatted as specified by the $format parameter.
@@ -429,7 +431,7 @@ class RepeatScheduleController extends RepeatController {
    *   If the provided date string or timestamp is invalid, an exception may be
    *   thrown during the creation of the \DateTime object.
    */
-  protected function convertDate(int|string $date, DateTimeZone $tzFrom, DateTimeZone $tzTo, string $format): string {
+  protected function convertDate(int|string $date, \DateTimeZone $tzFrom, \DateTimeZone $tzTo, string $format): string {
     if (is_numeric($date)) {
       $date_object = new \DateTime();
       $date_object->setTimestamp($date);
@@ -443,8 +445,7 @@ class RepeatScheduleController extends RepeatController {
   }
 
   /**
-   * Handles AJAX requests for scheduling information within a specified date
-   * range.
+   * Handles AJAX requests for scheduling information within a date range.
    *
    * @param Request $request
    *   The current request object, encapsulating all HTTP request data.
