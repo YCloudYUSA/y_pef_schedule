@@ -17,8 +17,7 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 
 /**
- * Manages calendar views and event data interactions within the FullCalendar
- * integration.
+ * Manages calendar views and event data of the FullCalendar integration.
  *
  * This controller class is central to the FullCalendar integration with Drupal,
  * facilitating the retrieval and manipulation of category, and session data.
@@ -80,15 +79,15 @@ class FullCalendarController extends ControllerBase {
    * @param \Drupal\Core\Database\Connection $database
    *   The database service.
    * @param \Drupal\Core\Config\ConfigFactoryInterface $config_factory
-   * *   The configuration factory.
+   *   *   The configuration factory.
    * @param \Drupal\y_pef_schedule\Service\RepeatScheduleManager $schedule_manager
-   * *   The configuration factory.
+   *   *   The configuration factory.
    */
   public function __construct(
     EntityTypeManagerInterface $entity_type_manager,
     Connection $database,
     ConfigFactoryInterface $config_factory,
-    RepeatScheduleManager $schedule_manager
+    RepeatScheduleManager $schedule_manager,
   ) {
     $this->entityTypeManager = $entity_type_manager;
     $this->database = $database;
@@ -112,14 +111,16 @@ class FullCalendarController extends ControllerBase {
    * Renders the calendar view with the provided branch and start date.
    *
    * @param string $branch
-   *    The branch ID for which the calendar is displayed.
+   *   The branch ID for which the calendar is displayed.
+   * @param array $options
+   *   The calendar options, such as showTitle and editable.
    *
    * @return array
-   *    A render array for the calendar view.
+   *   A render array for the calendar view.
    */
   public function calendarView(
     string $branch,
-    array $options = ['showTitle' => true, 'editable' => true]
+    array $options = ['showTitle' => TRUE, 'editable' => TRUE],
   ): array {
     $fullcalendar_settings = $this->configFactory->get('y_pef_schedule.settings');
     $node_storage = $this->entityTypeManager->getStorage('node');
@@ -159,7 +160,7 @@ class FullCalendarController extends ControllerBase {
    * Provides a page listing all branches.
    *
    * @return array
-   *    A render array for the branches list.
+   *   A render array for the branches list.
    */
   public function branchesListPage(): array {
     $list = $this->getBranches();
@@ -174,9 +175,10 @@ class FullCalendarController extends ControllerBase {
    * Updates an existing event based on the request data.
    *
    * @param Request $request
-   *    The current request object.
+   *   The current request object.
    *
    * @return JsonResponse
+   *   The response of the session change.
    */
   public function updateEvent(Request $request): JsonResponse {
     $event_data = $request->toArray();
@@ -194,9 +196,10 @@ class FullCalendarController extends ControllerBase {
    * Creates a new event based on the request data.
    *
    * @param Request $request
-   *    The current request object.
+   *   The current request object.
    *
    * @return JsonResponse
+   *   The response of the session change.
    */
   public function createEvent(Request $request): JsonResponse {
     $event_data = $request->toArray();
@@ -253,7 +256,7 @@ class FullCalendarController extends ControllerBase {
 
     $class = $session->get('field_session_class')->entity;
     $activity = $class->get('field_class_activity')->entity;
-    $color = $activity?->get('field_activity_color')->value ??  $this->scheduleManager->getDefaultColor();
+    $color = $activity?->get('field_activity_color')->value ?? $this->scheduleManager->getDefaultColor();
     return new JsonResponse(['id' => $session->id(), 'color' => $color]);
   }
 
@@ -267,9 +270,9 @@ class FullCalendarController extends ControllerBase {
    *   The session entity that is being updated. This parameter is passed by
    *   reference, allowing the method to modify the original entity directly.
    * @param array $data
-   *   An associative array containing the new values for the session fields. The keys
-   *   should match the values specified in the `$fields` array, and the values should
-   *   be the new data to set for each field.
+   *   An associative array containing the new values for the session fields.
+   *   The keys should match the values specified in the `$fields` array, and
+   *   the values should be the new data to set for each field.
    */
   protected function setFieldsSession(EntityInterface &$session, array $data): void {
     $fields = [
@@ -351,7 +354,8 @@ class FullCalendarController extends ControllerBase {
    *   truncated to 'YYYY-MM-DDTHH:MM:SS'.
    */
   protected function convertDate(string $date): string {
-    $date_obj = new DrupalDateTime($date, \Drupal::configFactory()->get('system.date')->get('timezone')['default']);
+    $timezone = $this->configFactory->get('system.date')->get('timezone')['default'];
+    $date_obj = new DrupalDateTime($date, $timezone);
     return substr($date_obj->format('c', ['timezone' => 'UTC']), 0, 19);
   }
 
@@ -426,8 +430,7 @@ class FullCalendarController extends ControllerBase {
   }
 
   /**
-   * Retrieves a list of published activity categories from the database and
-   * provides them in a JSON response.
+   * Retrieves the published activity categories as a JSON response.
    *
    * This method queries the 'node_field_data' table to select node IDs (nid)
    * and titles for nodes of the 'activity' content type that are published.

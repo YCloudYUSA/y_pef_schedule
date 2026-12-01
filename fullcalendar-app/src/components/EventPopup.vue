@@ -19,7 +19,7 @@
               </div>
 
               <div class="mb-3">
-                <Select2 :options="selectClasses" v-model="event.classId" required @change="changeClass($event)" @select="selectClass($event)" placeholder="Class"/>
+                <SearchSelect :options="selectClasses" v-model="event.classId" required @change="changeClass($event)" @select="selectClass($event)" placeholder="Class"/>
               </div>
 
               <div class="row">
@@ -33,7 +33,7 @@
               </div>
 
               <div class="mb-3">
-                <Select2 class="mt-3" :options="selectLocations" required v-model="event.locationId" @change="changeLocation($event)" @select="selectEvent($event)" placeholder="Location"/>
+                <SearchSelect class="mt-3" :options="selectLocations" required v-model="event.locationId" @change="changeLocation($event)" @select="selectEvent($event)" placeholder="Location"/>
               </div>
 
               <div class="mb-2">
@@ -71,7 +71,7 @@
 
 <script>
 import axios from 'axios';
-import Select2 from 'vue3-select2-component';
+import SearchSelect from './SearchSelect.vue';
 import {
   UPDATE_EVENT_ENDPOINT,
   CREATE_EVENT_ENDPOINT,
@@ -82,7 +82,7 @@ import {
 export default {
   name: 'EventPopup',
   components: {
-    Select2,
+    SearchSelect,
   },
   props: {
     initialEvent: {
@@ -293,12 +293,6 @@ export default {
     padding: 15px 20px;
     overflow-y: auto;
 
-    .select2 {
-      .select2-selection__rendered {
-        font-size: 14px;
-      }
-    }
-
     .form-label {
       font-size: 14px;
       margin-bottom: 4px;
@@ -384,21 +378,6 @@ export default {
 
     &:hover {
       background-color: #45a049;
-    }
-  }
-}
-.select2 {
-  &-container--default {
-    .select2-selection--single {
-      .select2-selection__rendered .select2-selection__placeholder {
-        color: #444;
-      }
-    }
-  }
-
-  &-results {
-    &__option[aria-selected] {
-      font-size: 16px;
     }
   }
 }

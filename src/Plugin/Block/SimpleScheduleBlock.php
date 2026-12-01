@@ -6,7 +6,6 @@ namespace Drupal\y_pef_schedule\Plugin\Block;
 
 use Drupal\Core\Block\BlockBase;
 use Drupal\Core\Config\ConfigFactoryInterface;
-use Drupal\Core\Controller\ControllerResolverInterface;
 use Drupal\Core\DependencyInjection\ClassResolverInterface;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Plugin\ContainerFactoryPluginInterface;
@@ -70,7 +69,7 @@ final class SimpleScheduleBlock extends BlockBase implements ContainerFactoryPlu
       '#title' => $this->t('Location'),
       '#description' => $this->t('Select the location you would like to display scheduled events.'),
       '#default_value' => $this->configuration['location'],
-      '#options' => $this->fullCalendarController->getBranches()
+      '#options' => $this->fullCalendarController->getBranches(),
     ];
     return $form;
   }
@@ -89,7 +88,7 @@ final class SimpleScheduleBlock extends BlockBase implements ContainerFactoryPlu
 
     $build['content'] = $this->fullCalendarController->calendarView(
       $this->configuration['location'],
-      ['showTitle' => false, 'editable' => false]
+      ['showTitle' => FALSE, 'editable' => FALSE]
     );
     return $build;
   }
