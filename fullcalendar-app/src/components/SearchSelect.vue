@@ -10,6 +10,7 @@
       :placeholder="placeholder"
       :required="required"
       @focus="open"
+      @click="open"
       @input="handleInput"
       @keydown.down.prevent="move(1)"
       @keydown.up.prevent="move(-1)"
@@ -74,6 +75,11 @@ export default {
   },
   methods: {
     open() {
+      // The input keeps focus after a choice, so a click on it must open the
+      // list again; a click or a focus while it is open must not reset it.
+      if (this.isOpen) {
+        return;
+      }
       this.query = '';
       this.activeIndex = 0;
       this.isOpen = true;
@@ -84,6 +90,7 @@ export default {
     handleInput(event) {
       this.query = event.target.value;
       this.activeIndex = 0;
+      this.isOpen = true;
     },
     handleFocusOut(event) {
       if (!this.$el.contains(event.relatedTarget)) {
