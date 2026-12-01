@@ -9,3 +9,4 @@ dependencies:
   - y_lb
   - drupal:plugin
 version: 1.0.0
+upgrade_tool_tracked: true
