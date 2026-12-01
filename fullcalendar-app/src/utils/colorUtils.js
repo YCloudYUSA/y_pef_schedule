@@ -33,7 +33,7 @@ export function invertColor(hex, bw) {
   if (hex.length !== 6) {
     throw new Error('Invalid HEX color.');
   }
-  let r = parseInt(hex.slice(0, 2), 16),
+  var r = parseInt(hex.slice(0, 2), 16),
     g = parseInt(hex.slice(2, 4), 16),
     b = parseInt(hex.slice(4, 6), 16);
   if (bw) {
@@ -61,12 +61,12 @@ export function invertColor(hex, bw) {
 export function hexToRGBA(h, a = 1) {
   let r = 0, g = 0, b = 0;
 
-  if (h.length === 4) {
+  if (h.length == 4) {
     r = "0x" + h[1] + h[1];
     g = "0x" + h[2] + h[2];
     b = "0x" + h[3] + h[3];
 
-  } else if (h.length === 7) {
+  } else if (h.length == 7) {
     r = "0x" + h[1] + h[2];
     g = "0x" + h[3] + h[4];
     b = "0x" + h[5] + h[6];
@@ -83,7 +83,7 @@ export function hexToRGBA(h, a = 1) {
  * @returns {string} An RGBA color string.
  */
 export function rgbToRGBA( rgb, a = 1) {
-  const sep = rgb.indexOf(",") > -1 ? "," : " ";
+  let sep = rgb.indexOf(",") > -1 ? "," : " ";
   rgb = rgb.substr(4).split(")")[0].split(sep);
 
   return "rgba(" + rgb[0] + "," + rgb[1] + "," + rgb[2] + "," + a + ")";
